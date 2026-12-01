@@ -22,6 +22,16 @@ Só entra quem estiver cadastrado na tabela `leaders`. Conta Google fora da list
 > As migrations são a fonte da verdade do banco e refletem exatamente o que está aplicado em produção.
 > Para mudar o banco, crie um arquivo novo `AAAAMMDDHHMMSS_descricao.sql` — nunca edite um já aplicado.
 
+### Dados de demonstração (opcional)
+Para ver o app funcionando com dados fictícios, rode `supabase/demo/seed_demo.sql` no SQL Editor.
+Ele cria 12 líderes (DSI e DIT, um desativado), 29 períodos de férias entre 2026 e 2027 — com picos
+acima do limite de simultâneos, canceladas e períodos em curso — e 2 links de calendário.
+Pode rodar mais de uma vez: a demo anterior é apagada antes.
+
+Os registros fictícios usam e-mails `@demo.invalid` e feeds com rótulo `DEMO`. Eles não fazem login;
+você vê tudo pelo seu usuário admin. **Antes do uso real**, rode `supabase/demo/limpar_demo.sql`
+(remove só os dados de demonstração).
+
 ## 2. Criar o cliente OAuth no Google Cloud
 1. Acesse https://console.cloud.google.com, crie um projeto.
 2. **APIs e serviços > Tela de consentimento OAuth**: tipo **Interno** (se a empresa usa Google Workspace, isso restringe o login às contas da própria organização).
@@ -89,5 +99,6 @@ ferias-app/
 ├── tests/ics.test.mjs
 └── supabase/
     ├── migrations/        # histórico do banco (aplicar em ordem)
-    └── primeiro_admin.sql # cadastro inicial do admin
+    ├── primeiro_admin.sql # cadastro inicial do admin
+    └── demo/              # dados fictícios: seed_demo.sql e limpar_demo.sql
 ```
