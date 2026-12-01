@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Férias da Liderança DSI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#app">Pular para o conteúdo</a>
+
+  <section id="login" class="card center">
+    <h1>Férias da Liderança DSI</h1>
+    <p>Entre com sua conta Google.</p>
+    <button id="btn-login" class="primary">Entrar com Google</button>
+  </section>
+
+  <section id="denied" class="card center" hidden>
+    <h2>Acesso não autorizado</h2>
+    <p>Seu e-mail não está cadastrado. Peça à gestão para liberar seu acesso.</p>
+    <button id="btn-logout-denied" class="ghost">Sair</button>
+  </section>
+
+  <header id="top" hidden>
+    <strong class="brand">Férias da Liderança DSI</strong>
+    <nav id="nav" aria-label="Principal">
+      <button data-route="calendario">Calendário</button>
+      <button data-route="lancar">Lançar férias</button>
+      <button data-route="lideres" id="btn-route-lideres" hidden>Líderes</button>
+    </nav>
+    <div class="who">
+      <span id="who"></span>
+      <button id="btn-logout" class="ghost">Sair</button>
+    </div>
+  </header>
+
+  <main id="app" hidden>
+    <div id="flash" class="flash ok" role="status" aria-live="polite" hidden>
+      <span id="flash-text"></span>
+      <button id="flash-close" class="ghost small" aria-label="Fechar mensagem">×</button>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+      <span id="toast-text"></span>
+      <button id="toast-undo" class="ghost small">Desfazer</button>
+    </div>
+
+    <!-- ============ CALENDÁRIO ============ -->
+    <section id="view-calendario" class="view">
+      <div class="cards">
+        <div class="card stat">
+          <h3>Em férias hoje</h3>
+          <p class="big" id="n-hoje">0</p>
+          <ul id="l-hoje" class="list"></ul>
+        </div>
+        <div class="card stat">
+          <h3>Retornam esta semana</h3>
+          <p class="big" id="n-semana">0</p>
+          <ul id="l-semana" class="list"></ul>
+        </div>
+        <div class="card stat">
+          <h3>Começam nos próximos 30 dias</h3>
+          <p class="big" id="n-30">0</p>
+          <ul id="l-30" class="list"></ul>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button id="prev" class="ghost" aria-label="Período anterior">‹</button>
+        <h2 id="cal-title" aria-live="polite"></h2>
+        <button id="next" class="ghost" aria-label="Próximo período">›</button>
+        <button id="today-btn" class="ghost">Hoje</button>
+        <div class="gran" role="group" aria-label="Tipo de visão">
+          <button data-gran="ano">Ano</button>
+          <button data-gran="trimestre">Trimestre</button>
+          <button data-gran="mes">Mês</button>
+        </div>
+        <button id="btn-new" class="primary">+ Novo período</button>
+      </div>
+
+      <div class="filters">
+        <label>Área
+          <select id="flt-area"></select>
+        </label>
+        <label>Status
+          <select id="flt-status">
+            <option value="ativos">Prevista e Confirmada</option>
+            <option value="planejada">Só Prevista</option>
+            <option value="aprovada">Só Confirmada</option>
+            <option value="cancelada">Só Canceladas</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="legend">
+        <span><i class="sw planejada"></i>Prevista</span>
+        <span><i class="sw aprovada"></i>Confirmada</span>
+        <span><i class="sw cancelada"></i>Cancelada</span>
+        <span><i class="sw we"></i>Fim de semana</span>
+        <span><i class="sw hol"></i>Feriado</span>
+        <span><i class="sw today"></i>Hoje</span>
+        <span class="muted">Arraste sobre a sua linha para criar um período. Períodos já passados aparecem apagados.</span>
+      </div>
+
+      <div id="cal-grid" class="scroll"></div>
+      <div id="cal-list"></div>
+    </section>
+
+    <!-- Painel lateral de detalhes -->
+    <aside id="panel" class="panel" hidden aria-labelledby="panel-title">
+      <div class="panel-head">
+        <h3 id="panel-title">Período</h3>
+        <button id="panel-close" class="ghost" aria-label="Fechar detalhes">×</button>
+      </div>
+      <div id="panel-body"></div>
+      <div id="panel-actions" class="panel-actions"></div>
+    </aside>
+
+    <!-- ============ LANÇAR ============ -->
+    <section id="view-lancar" class="view" hidden>
+      <div class="card">
+        <h3 id="form-title">Novo período de férias</h3>
+        <form id="vac-form" class="form" novalidate>
+          <label>Líder
+            <select name="leader" id="f-leader"></select>
+            <span id="f-leader-static" class="static-name" hidden></span>
+          </label>
+          <label>Início
+            <input type="date" name="start">
+            <small class="field-error" data-err="start"></small>
+          </label>
+          <label>Fim
+            <input type="date" name="end">
+            <small class="field-error" data-err="end"></small>
+          </label>
+          <div class="wide shortcuts">
+            <span class="muted">Duração rápida:</span>
+            <button type="button" class="ghost chip" data-days="5">5 dias</button>
+            <button type="button" class="ghost chip" data-days="10">10 dias</button>
+            <button type="button" class="ghost chip" data-days="15">15 dias</button>
+            <button type="button" class="ghost chip" data-days="30">30 dias</button>
+          </div>
+          <p class="wide counter" id="f-counter" aria-live="polite"></p>
+          <p class="wide retro-tag" id="f-retro" hidden>Período retroativo · já ocorrido</p>
+          <fieldset class="wide toggle-field">
+            <legend>Esta data já está fechada?</legend>
+            <div class="seg">
+              <label><input type="radio" name="status" value="planejada" checked> Prevista</label>
+              <label><input type="radio" name="status" value="aprovada"> Confirmada</label>
+            </div>
+          </fieldset>
+          <label>Cobertura (substituto)
+            <select name="coverage" id="f-cover"></select>
+          </label>
+          <p class="wide cover-warn" id="cover-warn" hidden></p>
+          <label class="wide">Observações
+            <textarea name="notes" rows="2" maxlength="300"></textarea>
+          </label>
+          <div class="wide actions">
+            <button type="submit" class="primary">Salvar</button>
+            <button type="button" id="btn-cancel-edit" class="ghost">Limpar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Registros</h3>
+        <div class="filters">
+          <label>Líder
+            <select id="rf-leader"></select>
+          </label>
+          <label>Status
+            <select id="rf-status">
+              <option value="">Todos</option>
+              <option value="planejada">Prevista</option>
+              <option value="aprovada">Confirmada</option>
+              <option value="cancelada">Cancelada</option>
+            </select>
+          </label>
+          <label>Ano
+            <select id="rf-year"></select>
+          </label>
+        </div>
+        <div class="scroll">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Líder</th><th>Início</th><th>Fim</th><th>Dias úteis</th>
+                <th>Status</th><th>Cobertura</th><th><span class="sr">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody id="vac-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LÍDERES (admin) ============ -->
+    <section id="view-lideres" class="view" hidden>
+      <div class="card">
+        <h3 id="lead-form-title">Cadastrar líder</h3>
+        <form id="lead-form" class="form" novalidate>
+          <label>Nome <input type="text" name="name" required></label>
+          <label>E-mail da conta Google <input type="email" name="email" required></label>
+          <label>Área
+            <select name="area" id="lead-area"></select>
+          </label>
+          <label>Perfil
+            <select name="role">
+              <option value="lider">Líder</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+          <div class="wide actions">
+            <button type="submit" class="primary" id="lead-submit">Cadastrar</button>
+            <button type="button" class="ghost" id="lead-cancel" hidden>Cancelar edição</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Calendários para assinar</h3>
+        <p class="muted">Quem recebe o link assina no Google Calendar (Outras agendas → Por URL). Revogar um link interrompe a assinatura.</p>
+        <p id="feed-config-warn" class="cover-warn" hidden>Configure FEED_BASE_URL em config.js para gerar os links.</p>
+        <form id="feed-form" class="form" novalidate>
+          <label>Nome do calendário <input type="text" name="label" required maxlength="80"></label>
+          <label>Área
+            <select name="area" id="feed-area"></select>
+          </label>
+          <div class="wide actions">
+            <button type="submit" class="primary">Gerar link</button>
+          </div>
+        </form>
+        <div class="scroll">
+          <table class="table">
+            <thead>
+              <tr><th>Nome</th><th>Área</th><th>Criado em</th><th>Situação</th><th>Link</th><th><span class="sr">Ações</span></th></tr>
+            </thead>
+            <tbody id="feed-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Líderes cadastrados</h3>
+        <div class="scroll">
+          <table class="table">
+            <thead>
+              <tr><th>Nome</th><th>E-mail</th><th>Área</th><th>Perfil</th><th>Situação</th><th><span class="sr">Ações</span></th></tr>
+            </thead>
+            <tbody id="lead-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

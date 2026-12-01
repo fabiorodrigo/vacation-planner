@@ -1,0 +1,10 @@
+worker/
+tests/
+supabase/
+wrangler.toml
+package.json
+README.md
+.gitignore
+.assetsignore
+.git
+node_modules
