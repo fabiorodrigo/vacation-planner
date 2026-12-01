@@ -5,5 +5,7 @@ window.APP_CONFIG = {
   SUPABASE_URL: 'https://rqrtvjtwkcfvytdntoic.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_WtbGrY_ThB3KaD31Rkpp4g_RMEnIdnT',
   ALLOWED_DOMAIN: 'gmail.com', // dica de conta no login Google; use o domínio corporativo em produção
-  FEED_BASE_URL: 'https://ferias-dsi.SEU-SUBDOMINIO.workers.dev' // endereço do Worker (sem barra no final)
+  // Endereço que serve /feed/*.ics. Vazio = o próprio endereço do app (o Worker serve os dois).
+  // Só preencha se o feed ficar em outro domínio (sem barra no final).
+  FEED_BASE_URL: ''
 };

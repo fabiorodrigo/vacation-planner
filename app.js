@@ -812,14 +812,12 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePanel(); });
 
 /* ================= ADMIN: LÍDERES (Fase 5) ================= */
-function feedUrl(token) {
-  const base = (window.APP_CONFIG.FEED_BASE_URL || '').replace(/\/$/, '');
-  return `${base}/feed/${token}.ics`;
-}
+const feedBase = () => (window.APP_CONFIG.FEED_BASE_URL || window.location.origin).replace(/\/$/, '');
+const feedUrl = (token) => `${feedBase()}/feed/${token}.ics`;
 
 function renderFeeds() {
   const warn = $('#feed-config-warn');
-  const configurado = !!window.APP_CONFIG.FEED_BASE_URL && !window.APP_CONFIG.FEED_BASE_URL.includes('SEU-SUBDOMINIO');
+  const configurado = !feedBase().includes('SEU-SUBDOMINIO');
   warn.hidden = configurado;
   $('#feed-rows').innerHTML = state.feeds.map((f) => {
     const ativo = !f.revoked_at;

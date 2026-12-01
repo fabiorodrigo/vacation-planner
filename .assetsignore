@@ -8,3 +8,6 @@ README.md
 .assetsignore
 .git
 node_modules
+.wrangler
+.dev.vars
+.DS_Store

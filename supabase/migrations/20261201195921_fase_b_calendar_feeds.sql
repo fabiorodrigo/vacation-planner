@@ -1,8 +1,5 @@
--- =====================================================================
--- FASE B — Feed de calendário (.ics)   [PROPOSTA — NÃO APLICADA]
--- =====================================================================
-
--- pgcrypto fica no schema "extensions" (padrão do Supabase) para gerar o token
+-- Migration aplicada em produção (Supabase). Não edite: crie uma migration nova.
+-- Fase B: links de calendário (.ics) por token, gerenciados só por admin.
 create extension if not exists pgcrypto with schema extensions;
 
 create table if not exists public.calendar_feeds (
@@ -21,8 +18,8 @@ create table if not exists public.calendar_feeds (
 
 alter table public.calendar_feeds enable row level security;
 
--- Só admin gerencia feeds. Sem policy de DELETE: revogar é marcar revoked_at,
--- o que preserva o histórico de quem criou cada link.
+-- Sem policy de DELETE: revogar é marcar revoked_at (preserva o histórico).
+-- O Worker lê com a service role (ignora RLS); a anon key não acessa esta tabela.
 create policy feeds_admin_select on public.calendar_feeds
   for select using (private.is_admin());
 
@@ -31,5 +28,3 @@ create policy feeds_admin_insert on public.calendar_feeds
 
 create policy feeds_admin_update on public.calendar_feeds
   for update using (private.is_admin()) with check (private.is_admin());
-
--- O Worker lê com a service role (ignora RLS); a anon key não tem acesso a esta tabela.

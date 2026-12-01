@@ -4,7 +4,7 @@ Aplicação web para gerenciar férias dos líderes e visualizar o calendário m
 
 - **Front-end:** HTML/CSS/JS puro (sem build)
 - **Banco e login:** Supabase (plano gratuito), com login Google
-- **Hospedagem:** Cloudflare Pages (gratuito, uso corporativo permitido)
+- **Hospedagem:** Cloudflare Workers com arquivos estáticos (plano gratuito). O mesmo Worker serve o app e o feed de calendário `.ics` em `/feed/<token>.ics`
 
 ## Perfis
 - **Líder:** vê o calendário completo e lança/edita apenas as próprias férias.
@@ -16,8 +16,11 @@ Só entra quem estiver cadastrado na tabela `leaders`. Conta Google fora da list
 
 ## 1. Criar o projeto no Supabase (gratuito)
 1. Acesse https://supabase.com, crie uma conta e um novo projeto (região: South America - São Paulo).
-2. Em **SQL Editor**, cole e execute todo o conteúdo de `supabase/schema.sql`.
-3. No mesmo arquivo, descomente o `insert` do primeiro admin, troque pelos seus dados (e-mail corporativo) e execute.
+2. Em **SQL Editor**, execute **em ordem** os arquivos de `supabase/migrations/` (o nome começa pela data/hora).
+3. Edite `supabase/primeiro_admin.sql` com seus dados (e-mail da conta Google, em minúsculas) e execute uma única vez.
+
+> As migrations são a fonte da verdade do banco e refletem exatamente o que está aplicado em produção.
+> Para mudar o banco, crie um arquivo novo `AAAAMMDDHHMMSS_descricao.sql` — nunca edite um já aplicado.
 
 ## 2. Criar o cliente OAuth no Google Cloud
 1. Acesse https://console.cloud.google.com, crie um projeto.
@@ -34,14 +37,33 @@ Só entra quem estiver cadastrado na tabela `leaders`. Conta Google fora da list
    - *Redirect URLs*: a mesma URL.
 
 ## 4. Configurar o app
-Edite `config.js` com a URL do projeto e a chave **anon public** (em *Project Settings > API*).
+Edite `config.js` com a URL do projeto e a chave **publishable/anon** (em *Project Settings > API*).
 Nunca use a chave `service_role` no front-end.
 
-## 5. Publicar no Cloudflare Pages (gratuito)
-1. Crie uma conta em https://dash.cloudflare.com e vá em **Workers & Pages > Create > Pages**.
-2. Escolha **Upload assets** e envie a pasta `ferias-app` (ou conecte um repositório Git).
-3. Pronto: o app fica em `https://<nome>.pages.dev`. Esse endereço vai na configuração do passo 3.
-4. O arquivo `_headers` aplica HTTPS obrigatório e cabeçalhos de segurança (CSP, anti-clickjacking).
+- `ALLOWED_DOMAIN`: domínio sugerido no login Google (troque `gmail.com` pelo domínio corporativo em produção).
+- `FEED_BASE_URL`: deixe vazio; os links `.ics` usam o próprio endereço do app. Só preencha se o feed ficar em outro domínio.
+
+## 5. Publicar no Cloudflare Workers (gratuito)
+Pré-requisito: Node 18+ e uma conta em https://dash.cloudflare.com.
+
+```bash
+npx wrangler login
+npx wrangler secret put SUPABASE_URL
+npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+npm run deploy
+```
+
+- O app fica em `https://ferias-dsi.<sua-conta>.workers.dev`. Esse endereço vai na configuração do passo 3.
+- A chave `service_role` fica **só** como segredo do Worker: ele a usa para ler o feed sem login, validando o token do link.
+- `.assetsignore` impede que `worker/`, `supabase/`, testes e arquivos locais sejam publicados como estáticos.
+- Os cabeçalhos de segurança (CSP, anti-clickjacking, HSTS) são aplicados pelo Worker; `_headers` mantém os mesmos valores caso o app seja servido por Cloudflare Pages/Netlify.
+- Para testar localmente: crie `.dev.vars` com `SUPABASE_URL=...` e `SUPABASE_SERVICE_ROLE_KEY=...` (já está no `.gitignore`) e rode `npm run dev`.
+
+## Testes
+```bash
+npm test
+```
+Cobrem o gerador `.ics` (datas de dia inteiro, escape e dobra de linha da RFC 5545).
 
 ---
 
@@ -55,13 +77,17 @@ Nunca use a chave `service_role` no front-end.
 ## Estrutura
 ```
 ferias-app/
-├── index.html        # telas (login, calendário, lançamento, admin)
-├── app.js            # lógica e chamadas ao Supabase
+├── index.html         # telas (login, calendário, lançamento, admin)
+├── app.js             # lógica e chamadas ao Supabase
 ├── styles.css
-├── config.js         # URL e chave pública do Supabase
-├── _headers          # cabeçalhos de segurança (Cloudflare Pages / Netlify)
-├── README.md
+├── config.js          # URL e chave pública do Supabase
+├── _headers           # cabeçalhos de segurança (se servido por Pages/Netlify)
+├── wrangler.toml      # configuração do Worker
+├── worker/
+│   ├── index.js       # serve o app e o feed /feed/<token>.ics
+│   └── ics.mjs        # gerador iCalendar (RFC 5545)
+├── tests/ics.test.mjs
 └── supabase/
-    └── schema.sql    # tabelas, regras RLS e funções
+    ├── migrations/        # histórico do banco (aplicar em ordem)
+    └── primeiro_admin.sql # cadastro inicial do admin
 ```
-# vacation-planner
